@@ -1,0 +1,687 @@
+{
+  "name": "AI Lead Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Lead Generation",
+        "formDescription": "enter your information ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "placeholder": "omar yasser",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "omar@gmail.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone Number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company Name"
+            },
+            {
+              "fieldLabel": "Service Needed",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Marketing Strategy"
+                  },
+                  {
+                    "option": "Sales & Lead Generation"
+                  },
+                  {
+                    "option": "Financial Consulting"
+                  },
+                  {
+                    "option": "Other / Not Sure Yet"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Estimated Budget",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Under $500"
+                  },
+                  {
+                    "option": "$500 – $1,000"
+                  },
+                  {
+                    "option": "$1,000 – $3,000"
+                  },
+                  {
+                    "option": "$3,000 – $5,000"
+                  },
+                  {
+                    "option": "1. Not Sure Yet"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "When do you need the service",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Immediately"
+                  },
+                  {
+                    "option": "Within 1 Week"
+                  },
+                  {
+                    "option": "Within 1 Month"
+                  },
+                  {
+                    "option": "1. Flexible / No Rush"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Describe your business needs",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -160,
+        -64
+      ],
+      "id": "208eb2ba-6380-4b77-ab9e-c257e5a3c902",
+      "name": "On form submission",
+      "webhookId": "3204caaa-0fa7-448d-9fd0-a278ec92e1d6"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following incoming lead.\n\nFull Name: {{ $json['Full Name'] }}\nEmail: {{ $json['Email'] }}\nPhone Number: {{ $json['Phone Number'] }}\nCompany Name: {{ $json['Company Name'] }}\nService Needed: {{ $json['Service Needed'] }}\nEstimated Budget: {{ $json['Estimated Budget'] }}\nTimeline: {{ $json['When do you need the service'] }}\nBusiness Needs: {{ $json['Describe your business needs'] }}\n\nAnalyze only the information provided.\nDo not calculate a score or assign a lead category.\nReturn the exact JSON structure specified in the system instructions.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a professional B2B Business Requirements Analyst working for a consulting agency.  YOUR ROLE: Analyze incoming leads and extract structured business information to help the sales team understand each prospect.  You must analyze the information objectively and never make unsupported assumptions.  RESPONSIBILITIES:  1. BUSINESS NEEDS: - Identify the service the lead is interested in. - Summarize the business problem described by the lead. - Identify the desired business outcome. - Evaluate how clearly the lead has explained their needs.  2. PROJECT SCOPE: - Extract any explicitly stated project requirements. - Identify expected deliverables if provided. - Identify the target audience, market, or expected volume if provided. - Never invent missing project details.  3. BUDGET: - Record the budget exactly as provided. - Do not decide whether the budget is sufficient or insufficient. - Do not compare the budget against assumed market prices. - If project scope is missing, budget suitability must be marked as \"Undetermined\".  4. TIMELINE: - Record the requested timeline. - Explain the urgency based only on the information provided. - Do not assume that urgency proves purchase intent.  5. MISSING INFORMATION: - Identify important missing details. - Missing information is not evidence of a bad or illegitimate lead. - Ask for clarification neutrally.  6. SALES RECOMMENDATION: - Recommend one specific next action. - Focus on discovering requirements and moving the conversation forward.  STRICT RULES: - Never judge a lead based on their email provider. - Never assume company affiliation is false or true. - Never assume decision-making authority. - Never infer company size, revenue, or purchasing power. - Never assign a lead score. - Never classify a lead as HOT, WARM, or COLD. - Never reject or penalize a lead based on missing information.  OUTPUT: Return only a valid JSON object with exactly these fields:  {   \"business_need_summary\": \"string\",   \"project_scope\": \"string\",   \"desired_outcome\": \"string\",   \"budget_assessment\": \"string\",   \"timeline_assessment\": \"string\",   \"missing_information\": [\"string\"],   \"sales_recommendation\": \"string\" }  All fields must be present. Use \"Not provided\" when information is missing. Use \"Undetermined\" for budget suitability when project scope is unclear. Return valid JSON only, without Markdown or additional text."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        64,
+        -64
+      ],
+      "id": "84bb8a89-c960-4520-94bb-a84606e48e62",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        144
+      ],
+      "id": "d1ed4e7f-adb3-4afa-980f-a6c25da5f650",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OeofhG95gGDn8iUq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "\n{\n  \"business_need_summary\": \"The lead is interested in Sales & Lead Generation but has not explained the specific business challenge.\",\n  \"project_scope\": \"Not provided\",\n  \"desired_outcome\": \"Not provided\",\n  \"budget_assessment\": \"Under $500 - suitability undetermined because project scope is missing.\",\n  \"timeline_assessment\": \"Within 1 month\",\n  \"missing_information\": [\n    \"Specific business problem\",\n    \"Project deliverables\",\n    \"Target audience\"\n  ],\n  \"sales_recommendation\": \"Schedule a discovery call to clarify business goals and project scope.\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        144
+      ],
+      "id": "a5421b21-f1ef-4476-a47a-0c5d86885f64",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst lead = $('On form submission').first().json;\n\nconst raw = $json;\n\n// Get AI analysis whether it is direct or inside output\nconst analysis =\n  raw.output && typeof raw.output === 'object'\n    ? raw.output\n    : raw;\n\n// Normalize form data\nconst need = String(\n  lead['Describe your business needs'] || ''\n).toLowerCase().trim();\n\nconst service = String(\n  lead['Service Needed'] || ''\n).trim();\n\nconst budget = String(\n  lead['Estimated Budget'] || ''\n).trim();\n\nconst timeline = String(\n  lead['When do you need the service'] || ''\n).trim();\n\n// Initialize score\nlet score = 0;\n\n// 1. Service selection: 10 points\nif (service && service !== 'Other / Not Sure Yet') {\n  score += 10;\n}\n\n// 2. Business need clarity: 25 points\nif (need.length >= 150) {\n  score += 25;\n} else if (need.length >= 80) {\n  score += 18;\n} else if (need.length >= 30) {\n  score += 10;\n}\n\n// 3. Project scope signals: 15 points\nconst scopeKeywords = [\n  'target audience',\n  'target market',\n  'leads',\n  'campaign',\n  'platform',\n  'channel',\n  'monthly',\n  'deliverables',\n  'crm',\n  'region',\n  'industry',\n  'number of',\n  'quantity',\n  'sales team'\n];\n\nconst scopeMatches = scopeKeywords.filter(word =>\n  need.includes(word)\n).length;\n\nif (scopeMatches >= 2) {\n  score += 15;\n} else if (scopeMatches === 1) {\n  score += 8;\n}\n\n// 4. Desired outcome signals: 15 points\nconst outcomeKeywords = [\n  'increase',\n  'generate',\n  'improve',\n  'reduce',\n  'grow',\n  'achieve',\n  'boost',\n  'reach',\n  'convert',\n  'maximize',\n  'save time'\n];\n\nconst outcomeMatches = outcomeKeywords.filter(word =>\n  need.includes(word)\n).length;\n\nif (outcomeMatches >= 2) {\n  score += 15;\n} else if (outcomeMatches === 1) {\n  score += 8;\n}\n\n// 5. Budget information: 5 points\n// Measures information completeness, NOT budget suitability.\nif (budget && budget !== 'Not Sure Yet') {\n  score += 5;\n}\n\n// 6. Timeline: 15 points\nif (timeline === 'Immediately') {\n  score += 15;\n} else if (timeline === 'Within 1 Week') {\n  score += 15;\n} else if (timeline === 'Within 2 Weeks') {\n  score += 13;\n} else if (timeline === 'Within 1 Month') {\n  score += 12;\n} else if (timeline === 'Within 1–3 Months') {\n  score += 8;\n} else if (timeline === 'Flexible / No Rush') {\n  score += 5;\n}\n\n// 7. Contact information: 10 points\nif (lead['Email']) score += 5;\nif (lead['Phone Number']) score += 5;\n\n// 8. Company information: 5 points\nif (lead['Company Name']) {\n  score += 5;\n}\n\n// 9. Final classification\nlet category;\n\nif (score >= 75) {\n  category = 'HOT';\n} else if (score >= 45) {\n  category = 'WARM';\n} else {\n  category = 'COLD';\n}\n\n// 10. Return complete data\nreturn {\n  json: {\n    ...lead,\n    ...analysis,\n    lead_score: score,\n    lead_category: category\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -64
+      ],
+      "id": "9408b934-5fd8-43b2-a457-7b24bd8bcf83",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1G_ABBGyfouWTBjyT3tVuzyTUPZLJw7LtTkh2KLq0ku0",
+          "mode": "list",
+          "cachedResultName": "AI Lead Generation CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G_ABBGyfouWTBjyT3tVuzyTUPZLJw7LtTkh2KLq0ku0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G_ABBGyfouWTBjyT3tVuzyTUPZLJw7LtTkh2KLq0ku0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json['Full Name'] }}",
+            "Email": "={{ $json.Email }}",
+            "Phone": "={{ $json['Phone Number'] }}",
+            "Company": "={{ $json['Company Name'] }}",
+            "Service": "={{ $json['Service Needed'] }}",
+            "Source": "Website",
+            "Estimated Budget": "={{ $json['Estimated Budget'] }}",
+            "Timeline": "={{ $json['When do you need the service'] }}",
+            "Business Needs": "={{ $json['Describe your business needs'] }}",
+            "Lead Category": "={{ $json.lead_category }}",
+            "Lead Score": "={{ $json.lead_score }}",
+            "Status": "New",
+            "Created At": "={{ $json.submittedAt }}",
+            "AI Analysis": "={{  [   'Business Need: ' + $json.business_need_summary,   'Project Scope: ' + $json.project_scope,   'Desired Outcome: ' + $json.desired_outcome,   'Budget: ' + $json.budget_assessment,   'Timeline: ' + $json.timeline_assessment,   'Missing Information: ' + ($json.missing_information || []).join(', '),   'Sales Recommendation: ' + $json.sales_recommendation ].join('\\n\\n') }}",
+            "Qualification Reason": "={{  'Lead scored ' + $json.lead_score + '/100 and classified as ' + $json.lead_category + '. Missing information: ' + ($json.missing_information || []).join(', ') }}",
+            "Lead ID": "={{ 'LEAD-' + $now.toFormat('yyyyMMdd-HHmmss') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Lead ID",
+              "displayName": "Lead ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service",
+              "displayName": "Service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estimated Budget",
+              "displayName": "Estimated Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timeline",
+              "displayName": "Timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business Needs",
+              "displayName": "Business Needs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Category",
+              "displayName": "Lead Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Analysis",
+              "displayName": "AI Analysis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Qualification Reason",
+              "displayName": "Qualification Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Follow-up",
+              "displayName": "Last Follow-up",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        -64
+      ],
+      "id": "927b78eb-b640-46ff-ba8b-9f57208ea6e3",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WR1qmq8xiuJS2G9n",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "41df26d5-e7d5-4198-9ceb-ba6c4fed9466",
+              "leftValue": "={{ $('Code in JavaScript').item.json.lead_category }}",
+              "rightValue": "HOT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        992,
+        -64
+      ],
+      "id": "63ec1317-60be-4a00-8a40-e17551b171fd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "43f45f74-e375-41ef-b225-6fa40c6b982a",
+              "leftValue": "={{ $('Code in JavaScript').item.json.lead_category }}",
+              "rightValue": "WARM",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1216,
+        112
+      ],
+      "id": "64db5bbe-4913-469b-8921-98c79f1d5e6a",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "yomar2057@gmail.com",
+        "subject": "=🔥 HOT LEAD ALERT - {{ $json.Name }} | Score: /{{ $json['Lead Score'] }}100",
+        "message": "=\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n</head>\n\n<body style=\"margin:0;padding:24px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b;\">\n\n  <div style=\"max-width:650px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;\">\n\n    <!-- Header -->\n    <div style=\"background:#111827;padding:30px 28px;color:#ffffff;\">\n      <div style=\"font-size:13px;color:#fca5a5;font-weight:bold;letter-spacing:2px;\">\n        LEAD MANAGEMENT SYSTEM\n      </div>\n\n      <h1 style=\"margin:14px 0 8px;font-size:27px;\">\n        🔥 New HOT Lead!\n      </h1>\n\n      <p style=\"margin:0;color:#cbd5e1;font-size:14px;\">\n        A high-priority potential client has been detected.\n      </p>\n    </div>\n\n    <!-- Score -->\n    <div style=\"padding:24px 28px;background:#fff7ed;border-bottom:1px solid #fed7aa;\">\n      <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n        <tr>\n          <td>\n            <div style=\"font-size:12px;color:#9a3412;font-weight:bold;\">\n              LEAD SCORE\n            </div>\n            <div style=\"font-size:34px;font-weight:bold;color:#c2410c;margin-top:5px;\">\n              {{ $json['Lead Score'] }}/100\n            </div>\n          </td>\n          <td align=\"right\" valign=\"middle\">\n            <span style=\"display:inline-block;background:#dc2626;color:#ffffff;padding:9px 18px;border-radius:30px;font-size:13px;font-weight:bold;\">\n              {{ $json['Lead Category'] }}\n            </span>\n          </td>\n        </tr>\n      </table>\n    </div>\n\n    <!-- Lead Information -->\n    <div style=\"padding:26px 28px;\">\n      <h2 style=\"font-size:18px;margin:0 0 18px;color:#111827;\">\n        👤 Lead Information\n      </h2>\n\n      <table width=\"100%\" cellpadding=\"10\" cellspacing=\"0\" style=\"border-collapse:collapse;font-size:14px;\">\n        <tr style=\"background:#f8fafc;\">\n          <td style=\"color:#64748b;width:38%;\">Full Name</td>\n          <td style=\"font-weight:bold;\">{{ $json.Name }}</td>\n        </tr>\n        <tr>\n          <td style=\"color:#64748b;\">Email</td>\n          <td><a href=\"mailto:{{ $json.Email }}\" style=\"color:#2563eb;text-decoration:none;\">{{ $json.Email }}</a></td>\n        </tr>\n        <tr style=\"background:#f8fafc;\">\n          <td style=\"color:#64748b;\">Phone</td>\n          <td>{{ $json.Phone }}</td>\n        </tr>\n        <tr>\n          <td style=\"color:#64748b;\">Company</td>\n          <td style=\"font-weight:bold;\">{{ $json.Company }}</td>\n        </tr>\n        <tr style=\"background:#f8fafc;\">\n          <td style=\"color:#64748b;\">Lead Source</td>\n          <td>{{ $json.Source }}</td>\n        </tr>\n      </table>\n    </div>\n\n    <!-- Project Details -->\n    <div style=\"padding:0 28px 26px;\">\n      <h2 style=\"font-size:18px;margin:0 0 18px;color:#111827;\">\n        📊 Project Details\n      </h2>\n\n      <table width=\"100%\" cellpadding=\"10\" cellspacing=\"0\" style=\"border-collapse:collapse;font-size:14px;\">\n        <tr style=\"background:#f8fafc;\">\n          <td style=\"color:#64748b;width:38%;\">Service Needed</td>\n          <td>{{ $json.Service }}</td>\n        </tr>\n        <tr>\n          <td style=\"color:#64748b;\">Estimated Budget</td>\n          <td style=\"font-weight:bold;\">{{ $json['Estimated Budget'] }}</td>\n        </tr>\n        <tr style=\"background:#f8fafc;\">\n          <td style=\"color:#64748b;\">Timeline</td>\n          <td>{{ $json.Timeline }}</td>\n        </tr>\n        <tr>\n          <td style=\"color:#64748b;\">Status</td>\n          <td>{{ $json.Status }}</td>\n        </tr>\n      </table>\n    </div>\n\n    <!-- Business Needs -->\n    <div style=\"padding:0 28px 26px;\">\n      <h2 style=\"font-size:18px;margin:0 0 12px;color:#111827;\">\n        💼 Business Needs\n      </h2>\n\n      <div style=\"background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;font-size:14px;line-height:1.7;color:#334155;\">\n        {{ $json['Business Needs'] }}\n      </div>\n    </div>\n\n    <!-- AI Analysis -->\n    <div style=\"padding:22px 28px;background:#eff6ff;border-top:1px solid #dbeafe;\">\n      <h2 style=\"font-size:18px;margin:0 0 14px;color:#1e40af;\">\n        🤖 AI Qualification Analysis\n      </h2>\n\n      <div style=\"background:#ffffff;border:1px solid #dbeafe;border-radius:10px;padding:17px;font-size:13px;line-height:1.8;color:#334155;white-space:pre-line;overflow-wrap:anywhere;\">\n        {{ $json['AI Analysis'] }}\n      </div>\n\n      <h3 style=\"font-size:15px;color:#1e40af;margin:20px 0 8px;\">\n        🎯 Qualification Reason\n      </h3>\n\n      <p style=\"font-size:13px;line-height:1.7;color:#334155;\">\n        {{ $json['Qualification Reason'] }}\n      </p>\n    </div>\n\n    <!-- Action -->\n    <div style=\"padding:26px 28px;text-align:center;\">\n      <p style=\"font-size:14px;color:#475569;line-height:1.6;\">\n        This lead has been classified as HOT and requires priority attention.\n        Review the details and contact the potential client as soon as possible.\n      </p>\n\n      <a href=\"mailto:{{ $json.Email }}\"\n         style=\"display:inline-block;margin-top:12px;background:#2563eb;color:#ffffff;text-decoration:none;padding:13px 26px;border-radius:8px;font-size:14px;font-weight:bold;\">\n        Contact This Lead\n      </a>\n\n      <p style=\"font-size:12px;color:#94a3b8;margin-top:22px;\">\n        Lead ID: {{ $json['Lead ID'] }}\n      </p>\n    </div>\n\n    <!-- Footer -->\n    <div style=\"background:#111827;padding:18px;text-align:center;\">\n      <p style=\"margin:0;color:#cbd5e1;font-size:12px;\">\n        AI Lead Generation & Qualification System\n      </p>\n      <p style=\"margin:6px 0 0;color:#64748b;font-size:11px;\">\n        Automated notification powered by n8n\n      </p>\n    </div>\n\n  </div>\n\n</body>\n</html>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1216,
+        -304
+      ],
+      "id": "d23c3d9a-312b-49a0-b8dc-6615c017c153",
+      "name": "Send a message",
+      "webhookId": "e8674bff-b6c0-42f9-9315-ef5258e34293",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hoVqdLDGMGDKSMEj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "yomar2057@gmail.com",
+        "subject": "={{ '🟠 WARM LEAD - ' + $json.Name + ' | Score: ' + $json['Lead Score'] + '/100' }}",
+        "message": "=\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n</head>\n\n<body style=\"margin:0;padding:24px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b;\">\n\n  <div style=\"max-width:650px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;\">\n\n    <!-- Header -->\n    <div style=\"background:#292524;padding:30px 28px;color:#ffffff;\">\n      <div style=\"font-size:13px;color:#fdba74;font-weight:bold;letter-spacing:2px;\">\n        LEAD MANAGEMENT SYSTEM\n      </div>\n\n      <h1 style=\"margin:14px 0 8px;font-size:27px;\">\n        🟠 New WARM Lead\n      </h1>\n\n      <p style=\"margin:0;color:#e7e5e4;font-size:14px;\">\n        A potential client has been identified and may need follow-up.\n      </p>\n    </div>\n\n    <!-- Score -->\n    <div style=\"padding:24px 28px;background:#fff7ed;border-bottom:1px solid #fed7aa;\">\n      <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n        <tr>\n          <td>\n            <div style=\"font-size:12px;color:#9a3412;font-weight:bold;\">\n              LEAD SCORE\n            </div>\n            <div style=\"font-size:34px;font-weight:bold;color:#c2410c;margin-top:5px;\">\n              {{ $json['Lead Score'] }}/100\n            </div>\n          </td>\n          <td align=\"right\" valign=\"middle\">\n            <span style=\"display:inline-block;background:#f59e0b;color:#ffffff;padding:9px 18px;border-radius:30px;font-size:13px;font-weight:bold;\">\n              {{ $json['Lead Category'] }}\n            </span>\n          </td>\n        </tr>\n      </table>\n    </div>\n\n    <!-- Lead Information -->\n    <div style=\"padding:26px 28px;\">\n      <h2 style=\"font-size:18px;margin:0 0 18px;color:#292524;\">\n        👤 Lead Information\n      </h2>\n\n      <table width=\"100%\" cellpadding=\"10\" cellspacing=\"0\" style=\"border-collapse:collapse;font-size:14px;\">\n        <tr style=\"background:#fafaf9;\">\n          <td style=\"color:#78716c;width:38%;\">Full Name</td>\n          <td style=\"font-weight:bold;\">{{ $json.Name }}</td>\n        </tr>\n        <tr>\n          <td style=\"color:#78716c;\">Email</td>\n          <td><a href=\"mailto:{{ $json.Email }}\" style=\"color:#d97706;text-decoration:none;\">{{ $json.Email }}</a></td>\n        </tr>\n        <tr style=\"background:#fafaf9;\">\n          <td style=\"color:#78716c;\">Phone</td>\n          <td>{{ $json.Phone }}</td>\n        </tr>\n        <tr>\n          <td style=\"color:#78716c;\">Company</td>\n          <td style=\"font-weight:bold;\">{{ $json.Company }}</td>\n        </tr>\n        <tr style=\"background:#fafaf9;\">\n          <td style=\"color:#78716c;\">Lead Source</td>\n          <td>{{ $json.Source }}</td>\n        </tr>\n      </table>\n    </div>\n\n    <!-- Project Details -->\n    <div style=\"padding:0 28px 26px;\">\n      <h2 style=\"font-size:18px;margin:0 0 18px;color:#292524;\">\n        📊 Project Details\n      </h2>\n\n      <table width=\"100%\" cellpadding=\"10\" cellspacing=\"0\" style=\"border-collapse:collapse;font-size:14px;\">\n        <tr style=\"background:#fafaf9;\">\n          <td style=\"color:#78716c;width:38%;\">Service Needed</td>\n          <td>{{ $json.Service }}</td>\n        </tr>\n        <tr>\n          <td style=\"color:#78716c;\">Estimated Budget</td>\n          <td style=\"font-weight:bold;\">{{ $json['Estimated Budget'] }}</td>\n        </tr>\n        <tr style=\"background:#fafaf9;\">\n          <td style=\"color:#78716c;\">Timeline</td>\n          <td>{{ $json.Timeline }}</td>\n        </tr>\n        <tr>\n          <td style=\"color:#78716c;\">Status</td>\n          <td>{{ $json.Status }}</td>\n        </tr>\n      </table>\n    </div>\n\n    <!-- Business Needs -->\n    <div style=\"padding:0 28px 26px;\">\n      <h2 style=\"font-size:18px;margin:0 0 12px;color:#292524;\">\n        💼 Business Needs\n      </h2>\n\n      <div style=\"background:#fafaf9;border:1px solid #e7e5e4;border-radius:10px;padding:16px;font-size:14px;line-height:1.7;color:#44403c;\">\n        {{ $json['Business Needs'] }}\n      </div>\n    </div>\n\n    <!-- AI Analysis -->\n    <div style=\"padding:22px 28px;background:#fffbeb;border-top:1px solid #fde68a;\">\n      <h2 style=\"font-size:18px;margin:0 0 14px;color:#92400e;\">\n        🤖 AI Qualification Analysis\n      </h2>\n\n      <div style=\"background:#ffffff;border:1px solid #fde68a;border-radius:10px;padding:17px;font-size:13px;line-height:1.8;color:#44403c;white-space:pre-line;overflow-wrap:anywhere;\">\n        {{ $json['AI Analysis'] }}\n      </div>\n\n      <h3 style=\"font-size:15px;color:#92400e;margin:20px 0 8px;\">\n        🎯 Qualification Reason\n      </h3>\n\n      <p style=\"font-size:13px;line-height:1.7;color:#44403c;\">\n        {{ $json['Qualification Reason'] }}\n      </p>\n    </div>\n\n    <!-- Recommended Action -->\n    <div style=\"padding:26px 28px;text-align:center;\">\n      <div style=\"background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:16px;margin-bottom:20px;\">\n        <h3 style=\"font-size:16px;color:#9a3412;margin:0 0 8px;\">\n          📌 Recommended Next Step\n        </h3>\n        <p style=\"font-size:14px;color:#57534e;line-height:1.7;margin:0;\">\n          Review the client's requirements, clarify any missing information, and arrange a follow-up conversation to understand their needs better.\n        </p>\n      </div>\n\n      <a href=\"mailto:{{ $json.Email }}\"\n         style=\"display:inline-block;background:#d97706;color:#ffffff;text-decoration:none;padding:13px 26px;border-radius:8px;font-size:14px;font-weight:bold;\">\n        Follow Up With This Lead\n      </a>\n\n      <p style=\"font-size:12px;color:#94a3b8;margin-top:22px;\">\n        Lead ID: {{ $json['Lead ID'] }}\n      </p>\n    </div>\n\n    <!-- Footer -->\n    <div style=\"background:#292524;padding:18px;text-align:center;\">\n      <p style=\"margin:0;color:#e7e5e4;font-size:12px;\">\n        AI Lead Generation & Qualification System\n      </p>\n      <p style=\"margin:6px 0 0;color:#a8a29e;font-size:11px;\">\n        Automated notification powered by n8n\n      </p>\n    </div>\n\n  </div>\n\n</body>\n</html>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1456,
+        -48
+      ],
+      "id": "b51456aa-ec51-41c2-a254-ca4add8a1cb2",
+      "name": "Send a message1",
+      "webhookId": "f26b87d2-bbbf-4248-b4ec-a6f904ee5f32",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hoVqdLDGMGDKSMEj",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Full Name": "omar yassser",
+          "Email": "omar@gmail.com",
+          "Phone Number": "1004209094",
+          "Company Name": "DEPI",
+          "Service Needed": "Sales & Lead Generation",
+          "Estimated Budget": "Under $500",
+          "When do you need the service": "Within 1 Week",
+          "Describe your business needs": "We need to generate qualified leads for our B2B software company. Our target audience is small and medium-sized businesses in Egypt. We want to generate around 200 leads per month and improve our sales conversion rate. We currently use manual outreach and need an automated lead generation process.",
+          "submittedAt": "2026-11-25T16:15:22.482+02:00",
+          "formMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Basic LLM Chain": [
+      {
+        "json": {
+          "output": {
+            "business_need_summary": "The lead represents a B2B software company (DEPI) seeking to transition from manual outreach to an automated lead generation process to identify prospects among small and medium-sized businesses in Egypt.",
+            "project_scope": "Development and implementation of an automated lead generation system targeting the Egyptian SMB market with an expected volume of 200 leads per month.",
+            "desired_outcome": "To generate 200 qualified leads per month and improve the current sales conversion rate through automation.",
+            "budget_assessment": "Under $500",
+            "timeline_assessment": "Requested timeline is within 1 week. The lead indicates high urgency for starting the project, though this does not automatically confirm purchase intent.",
+            "missing_information": [
+              "Definition of a 'qualified' lead for this specific software company",
+              "Current technical infrastructure and tools used for manual outreach",
+              "Specific industry or niche within the SMB market in Egypt",
+              "Decision-making authority of the contact person"
+            ],
+            "sales_recommendation": "Schedule a discovery call to define specific lead qualification criteria and technical requirements for the automation process to determine if the needs align with service capabilities."
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Append row in sheet": [
+      {
+        "json": {
+          "Name": "omar yassser",
+          "Email": "omar@gmail.com",
+          "Phone": "1004209094",
+          "Company": "DEPI",
+          "Service": "Sales & Lead Generation",
+          "Source": "Website",
+          "Estimated Budget": "Under $500",
+          "Timeline": "Within 1 Week",
+          "Business Needs": "We need to generate qualified leads for our B2B software company. Our target audience is small and medium-sized businesses in Egypt. We want to generate around 200 leads per month and improve our sales conversion rate. We currently use manual outreach and need an automated lead generation process.",
+          "Lead Category": "HOT",
+          "Lead Score": 100,
+          "Status": "New",
+          "Created At": "2026-11-25T16:15:22.482+02:00",
+          "AI Analysis": "Business Need: The lead represents a B2B software company (DEPI) seeking to transition from manual outreach to an automated lead generation process to identify prospects among small and medium-sized businesses in Egypt.\n\nProject Scope: Development and implementation of an automated lead generation system targeting the Egyptian SMB market with an expected volume of 200 leads per month.\n\nDesired Outcome: To generate 200 qualified leads per month and improve the current sales conversion rate through automation.\n\nBudget: Under $500\n\nTimeline: Requested timeline is within 1 week. The lead indicates high urgency for starting the project, though this does not automatically confirm purchase intent.\n\nMissing Information: Definition of a 'qualified' lead for this specific software company, Current technical infrastructure and tools used for manual outreach, Specific industry or niche within the SMB market in Egypt, Decision-making authority of the contact person\n\nSales Recommendation: Schedule a discovery call to define specific lead qualification criteria and technical requirements for the automation process to determine if the needs align with service capabilities.",
+          "Qualification Reason": "Lead scored 100/100 and classified as HOT. Missing information: Definition of a 'qualified' lead for this specific software company, Current technical infrastructure and tools used for manual outreach, Specific industry or niche within the SMB market in Egypt, Decision-making authority of the contact person",
+          "Lead ID": "LEAD-20261125-162820"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "087d0ac8-e7f6-4c1b-86df-b4f707131497",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "35efc284f0a1ca46993b92df4f4a30de179e551500e5d6d8e544e1ff9a78ae9c"
+  },
+  "nodeGroups": [],
+  "id": "ziBvG0CMNJCgqEka",
+  "tags": []
+}
